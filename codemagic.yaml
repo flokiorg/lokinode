@@ -38,8 +38,8 @@ workflows:
           # Pin the Go toolchain to a known-good version (brew's latest can break
           # the CGO darwin/amd64 cross-compile), and match the Wails CLI to
           # go.mod's wails v2.12.0 (a mismatched CLI mis-drives the cross-compile).
-          echo "GOTOOLCHAIN=go1.26.11" >> "$CM_ENV"
-          export GOTOOLCHAIN=go1.26.11
+          echo "GOTOOLCHAIN=go1.26.12" >> "$CM_ENV"
+          export GOTOOLCHAIN=go1.26.12
           go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
           echo "PATH=$HOME/go/bin:$PATH" >> "$CM_ENV"
       - name: Build macOS .dmg
