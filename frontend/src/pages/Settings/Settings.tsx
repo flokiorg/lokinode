@@ -109,7 +109,7 @@ export default function Settings() {
                   <LinkRow label="Wallets" subtitle="Find a wallet for FLC" url="https://docs.flokicoin.org/wallets" />
                   <LinkRow label="GitHub" subtitle="Contribute to the protocol" url="https://github.com/flokiorg" />
                   <LinkRow label="Nostr" subtitle="Stay connected on Nostr" url="https://njump.me/nprofile1qqsvj806upqwfsqaza7lar7c2dmj2ey3f8r8p93kags5zvvl3cet3ygnn7h5f" />
-                  <LinkRow label="Discord" subtitle="Join the conversation" url="https://flokicoin.org/discord" last />
+                  <LinkRow label="Join us" subtitle="Our community is on Nostr, the way in opens soon." url="https://docs.flokicoin.org/join" last />
                 </div>
               </div>
 
