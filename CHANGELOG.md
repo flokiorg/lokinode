@@ -1,5 +1,18 @@
 # Changelog
 
+## [v0.1.8-rc4]
+
+⚠️ **Release candidate — for testing only, not the recommended build.** If you're not
+specifically testing the dependency update below, stay on `v0.1.7`.
+
+Updates Go and three libraries to clear newly published security advisories.
+
+### Security
+
+- Builds with Go 1.26.12, `labstack/echo` v4.16.3, `golang.org/x/net` v0.64.0 and
+  `klauspost/compress` v1.20.2, which carry the fixes for the fourteen reachable
+  advisories (GO-2026-6859 through GO-2026-7052) that govulncheck reported.
+
 ## [v0.1.8-rc3]
 
 ⚠️ **Release candidate — for testing only, not the recommended build.** If you're not

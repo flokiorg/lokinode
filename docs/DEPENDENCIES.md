@@ -43,6 +43,12 @@ Audited 2026-09-10.
 
 ## Backend (Go) — govulncheck findings: none
 
+**2026-12-30:** fourteen findings published in November and December were reachable.
+Go 1.26.12, `echo/v4` v4.16.3, `x/net` v0.64.0 and `klauspost/compress` v1.20.2 carry
+their fixes. lokinode uses none of the echo features whose behaviour changed on the way
+(static files, redirects, JSONP, method override, proxying, client IP). `codemagic.yaml`
+pins the same Go: an older pin refuses this `go.mod`.
+
 As of 2026-10-03 `govulncheck ./...` reports **no reachable findings**, and
 `.github/govulncheck-allowlist.txt` is empty.
 
@@ -66,7 +72,7 @@ after building `frontend/dist`, which the Go packages embed.
 
 ## Backend (Go) — current, no action
 
-`echo/v4 v4.13.3`, `gorm v1.31.1`, `zerolog v1.35.1`, `wails/v2 v2.12.0`.
+`echo/v4 v4.16.3`, `gorm v1.31.1`, `zerolog v1.35.1`, `wails/v2 v2.12.0`.
 `github.com/flokiorg/flnd` and `github.com/flokiorg/go-flokicoin` are intentionally pinned
 chain libraries — bump them only in a deliberate, tested chain upgrade (the docker/pgx
 findings above trace back to `flnd`, not to a direct lokinode dependency, so fixing them for
