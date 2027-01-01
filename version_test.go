@@ -17,6 +17,9 @@ var changelogHeading = regexp.MustCompile(`(?m)^## \[([^\]]+)\]`)
 // CHANGELOG.md is where the release notes come from. The release workflow
 // refuses to publish when the two disagree, and this test catches it earlier,
 // on the pull request that bumped only one of them.
+//
+// An Unreleased heading on top collects changes for a version that has no number
+// yet, so there is nothing to compare; the release workflow releases nothing then.
 func TestVersionMatchesChangelog(t *testing.T) {
 	data, err := os.ReadFile("CHANGELOG.md")
 	if err != nil {
@@ -29,6 +32,9 @@ func TestVersionMatchesChangelog(t *testing.T) {
 	}
 
 	top := string(m[1])
+	if top == "Unreleased" {
+		t.Skip("the topmost CHANGELOG.md heading is Unreleased")
+	}
 	if got := strings.TrimSpace(appVersion); got != top {
 		t.Errorf("VERSION is %q but the topmost CHANGELOG.md heading is %q; "+
 			"bump both together", got, top)

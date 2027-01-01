@@ -7,6 +7,11 @@ specifically testing the dependency update below, stay on `v0.1.7`.
 
 Updates Go and three libraries to clear newly published security advisories.
 
+### Changed
+
+- Settings -> About: the Discord link is gone. "Join us" leads to the page on how
+  to join our community on Nostr.
+
 ### Security
 
 - Builds with Go 1.26.12, `labstack/echo` v4.16.3, `golang.org/x/net` v0.64.0 and
