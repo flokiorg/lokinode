@@ -5,8 +5,9 @@
 #
 # alice and bob run the old node, as neutrino light nodes like Lokinode's. They open
 # a channel and pay both ways. alice restarts with the new node on the same folder,
-# then bob. Balances, the channel and payments must survive, and the channel must
-# close. Nothing here touches a real network or a real wallet.
+# goes back to the old one on that folder, as a user may who is stuck, and takes the
+# new one again. Then bob follows. Balances, the channel and payments must survive,
+# and the channel must close. Nothing here touches a real network or a real wallet.
 set -Eeuo pipefail
 
 LOKID=$1 OLD=$2 OLDCLI=$3 NEW=$4 NEWCLI=$5
@@ -87,18 +88,37 @@ wait_for 30 "settled channel" sh -c "[ \"\$('$OLDCLI' --lnddir='$D/alice' --netw
 POINT=$(chan alice channel_point); LOCAL=$(chan alice local_balance); COINS=$(coins alice); ID=$(cli alice getinfo | jq -r .identity_pubkey)
 say "$OLDV: channel open, paid both ways, alice has $LOCAL in the channel and $COINS in the wallet"
 
+# same_node <after what>: alice still has her identity, coins and channel, and it works
+same_node() {
+  wait_for 180 "sync after $1" synced alice
+  [ "$(cli alice getinfo | jq -r .identity_pubkey)" = "$ID" ] || die "after $1 the node has another identity"
+  [ "$(coins alice)" = "$COINS" ] || die "wallet after $1: $(coins alice) instead of $COINS"
+  [ "$(chan alice channel_point)" = "$POINT" ] || die "the channel is gone after $1"
+  [ "$(chan alice local_balance)" = "$LOCAL" ] || die "channel after $1: $(chan alice local_balance) instead of $LOCAL"
+  wait_for 120 "channel after $1" active alice
+}
+settle() { # every payment is through at alice; remembers her part of the channel
+  for _ in $(seq 30); do [ "$(cli alice listchannels | jq '.channels[0].pending_htlcs | length')" = 0 ] && break; sleep 1; done
+  LOCAL=$(chan alice local_balance)
+}
+
 # --- alice takes the new version, bob stays on the old one
 stop alice; start alice "$NEW" "$NEWCLI"
 NEWV=$(cli alice getinfo | jq -r .version)
 [ "$OLDV" != "$NEWV" ] || die "both versions say $OLDV"
-wait_for 180 "sync after the upgrade" synced alice
-[ "$(cli alice getinfo | jq -r .identity_pubkey)" = "$ID" ] || die "the node has another identity"
-[ "$(coins alice)" = "$COINS" ] || die "wallet: $(coins alice) instead of $COINS"
-[ "$(chan alice channel_point)" = "$POINT" ] || die "the channel is gone"
-[ "$(chan alice local_balance)" = "$LOCAL" ] || die "channel: $(chan alice local_balance) instead of $LOCAL"
-wait_for 120 "channel after the upgrade" active alice
+same_node "the upgrade"
 both_ways
 say "$NEWV: alice upgraded, same identity, coins and channel; paid both ways with bob on the old version"
+
+# --- alice goes back on the same folder, which now holds what the new version wrote,
+#     and then takes the new version again
+settle; stop alice; start alice "$OLD" "$OLDCLI"
+[ "$(cli alice getinfo | jq -r .version)" = "$OLDV" ] || die "alice did not go back to $OLDV"
+same_node "going back"; both_ways
+say "$OLDV: alice went back from $NEWV on the same folder, same identity, coins and channel; paid both ways"
+settle; stop alice; start alice "$NEW" "$NEWCLI"
+same_node "the second upgrade"; both_ways
+say "$NEWV: alice upgraded again, same identity, coins and channel; paid both ways"
 
 # --- bob follows, then the channel closes
 stop bob; start bob "$NEW" "$NEWCLI"

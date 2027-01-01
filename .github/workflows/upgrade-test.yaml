@@ -1,7 +1,8 @@
 name: Upgrade test
 
 # What a user's upgrade does, tried with what was released:
-#   node: a node with an open channel goes from the old version to the new one.
+#   node: a node with an open channel goes from the old version to the new one,
+#         back to the old one on the same folder, and to the new one again.
 #   app:  the published Linux app starts, old version first, the new one over it.
 # It only reads and publishes nothing. To try another pair, change FROM and TO.
 
@@ -66,6 +67,10 @@ jobs:
       - name: Start the old version, then the new one over it
         run: |
           set -euo pipefail
+          # Known: up to v0.1.8 the Linux packages hold no window code, so none can pass.
+          if [ "$TO" = v0.1.8 ]; then
+            echo "::warning title=App $TO::not tried: the Linux app opens no window before v0.1.9"; exit 0
+          fi
           for v in "$FROM" "$TO"; do
             f="lokinode-linux-ubuntu24.04-amd64-$v.deb"
             curl -fsSL --retry 3 -o "$RUNNER_TEMP/$f" "https://github.com/$GITHUB_REPOSITORY/releases/download/$v/$f"
