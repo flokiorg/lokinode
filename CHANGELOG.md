@@ -8,7 +8,8 @@ window. On Windows and macOS, stay on `v0.1.7` unless you want to test.
 ### Fixed
 
 - **Linux: the app opens its window.** Every Linux package up to `v0.1.8` was built without
-  its window code: it ended right after the start. Each Linux package is now started
+  its window code: it ended right after the start. The AppImages for arm64 and for
+  Ubuntu 24.04 also lacked their program loader. Each Linux package is now started
   before it is published, and must open its window and draw its page.
 
 Everything else is as in `v0.1.8`. Coming from `v0.1.7`? Read its upgrade notes below.
