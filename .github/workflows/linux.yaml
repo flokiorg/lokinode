@@ -1,6 +1,13 @@
 name: Linux Build
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/linux.yaml
+      - ops/packaging/**
+      - ops/scripts/appimage-loader.sh
+      - ops/scripts/start-check.sh
   workflow_dispatch:
   workflow_call:
 
@@ -153,6 +160,15 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: ops/scripts/start-check.sh Lokinode lokinode ops/bin/*.deb ops/bin/*.AppImage
+
+      - name: Keep failed startup diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: start-check-lokinode-${{ matrix.name }}
+          path: ops/start-check/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
