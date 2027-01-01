@@ -1,0 +1,93 @@
+name: Upgrade test
+
+# What a user's upgrade does, tried with what was released:
+#   node: a node with an open channel goes from the old version to the new one.
+#   app:  the published Linux app starts, old version first, the new one over it.
+# It only reads and publishes nothing. To try another pair, change FROM and TO.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/upgrade-test.yaml
+      - ops/scripts/upgrade-test.sh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FROM: v0.1.7
+  TO: v0.1.8
+
+jobs:
+  node:
+    name: Node with an open channel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Set up Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      # From each release's own go.mod, with the tags its packages are built with, so
+      # these are the library versions Lokinode ships. -mod=mod: the command line
+      # tools need a few modules Lokinode itself doesn't list.
+      - name: Build both nodes and the test chain
+        run: |
+          set -euo pipefail
+          for v in "$FROM" "$TO"; do
+            git rev-parse -q --verify "refs/tags/$v" > /dev/null || { echo "::error::no tag $v"; exit 1; }
+            git worktree add -q --detach "$RUNNER_TEMP/$v" "$v"
+            tags=$(grep -m1 -oP '(?<=-tags )\S+' "$RUNNER_TEMP/$v/ops/scripts/build-ci-linux.sh")
+            (cd "$RUNNER_TEMP/$v" && mkdir bin &&
+              go build -mod=mod -tags "${tags#wails,}" -o bin/ github.com/flokiorg/flnd/cmd/flnd github.com/flokiorg/flnd/cmd/flncli &&
+              echo "$v: $(go list -mod=mod -m github.com/flokiorg/flnd)")
+          done
+          cd "$RUNNER_TEMP/$TO" && go build -mod=mod -o bin/lokid github.com/flokiorg/go-flokicoin
+      - name: Upgrade with an open channel
+        run: |
+          a="$RUNNER_TEMP/$FROM/bin" b="$RUNNER_TEMP/$TO/bin"
+          ops/scripts/upgrade-test.sh "$b/lokid" "$a/flnd" "$a/flncli" "$b/flnd" "$b/flncli"
+
+  app:
+    name: App starts, then over the old one
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install what a desktop has
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb xdotool imagemagick dbus-x11
+      - name: Start the old version, then the new one over it
+        run: |
+          set -euo pipefail
+          for v in "$FROM" "$TO"; do
+            f="lokinode-linux-ubuntu24.04-amd64-$v.deb"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$f" "https://github.com/$GITHUB_REPOSITORY/releases/download/$v/$f"
+            sudo apt-get install -yq "$RUNNER_TEMP/$f"
+            export v
+            timeout 180 xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- bash -c '
+              bin=$(dpkg -L lokinode | grep -E "^/usr/(local/)?bin/" | head -1)
+              "$bin" > "$RUNNER_TEMP/app-$v.log" 2>&1 & app=$!
+              for _ in $(seq 60); do w=$(xdotool search --onlyvisible --name "^Lokinode" 2>/dev/null | head -1) || true; [ -n "$w" ] && break; sleep 1; done
+              [ -n "$w" ] || { echo "::error title=App $v::no window. $(tail -n 8 "$RUNNER_TEMP/app-$v.log" | cut -c1-300 | tr "\n" "|")"; exit 1; }
+              sleep 20
+              kill -0 $app 2>/dev/null || { echo "::error title=App $v::it ended. $(tail -n 8 "$RUNNER_TEMP/app-$v.log" | cut -c1-300 | tr "\n" "|")"; exit 1; }
+              import -window root "$RUNNER_TEMP/app-$v.png"
+              colors=$(identify -format %k "$RUNNER_TEMP/app-$v.png")
+              [ "$colors" -gt 50 ] || { echo "::error title=App $v::its window is blank ($colors colours)"; exit 1; }
+              echo "::notice title=App $v::window open and still running after 20 s, $colors colours on the screen"
+              kill $app; wait $app 2>/dev/null || true'
+          done
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: app-pictures
+          path: ${{ runner.temp }}/app-*
+          if-no-files-found: ignore
