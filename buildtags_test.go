@@ -75,3 +75,18 @@ func TestReleaseBuildScriptsCarryRequiredTags(t *testing.T) {
 		}
 	}
 }
+
+// TestLinuxBuildHasItsWindow: the Linux script calls "go build" itself, so it must pass
+// the tags "wails build" adds for the other systems. Without them Wails compiles a stub
+// that never opens a window.
+func TestLinuxBuildHasItsWindow(t *testing.T) {
+	m := buildTagsArg.FindStringSubmatch(linuxBuildScript)
+	if m == nil {
+		t.Fatal("ops/scripts/build-ci-linux.sh: no `-tags` build argument found")
+	}
+	for _, want := range []string{"desktop", "production${WEBKIT_TAG}"} {
+		if !strings.Contains(","+m[1]+",", ","+want+",") {
+			t.Errorf("ops/scripts/build-ci-linux.sh: tags %q lack %q", m[1], want)
+		}
+	}
+}
