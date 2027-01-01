@@ -1,5 +1,18 @@
 # Changelog
 
+## [v0.1.9-rc1]
+
+⚠️ **Release candidate.** On Linux, take this one: no earlier Linux package opens its
+window. On Windows and macOS, stay on `v0.1.7` unless you want to test.
+
+### Fixed
+
+- **Linux: the app opens its window.** Every Linux package up to `v0.1.8` was built without
+  its window code: it ended right after the start. Each Linux package is now started
+  before it is published, and must open its window and draw its page.
+
+Everything else is as in `v0.1.8`. Coming from `v0.1.7`? Read its upgrade notes below.
+
 ## [v0.1.8]
 
 The first stable build of the 0.1.8 line. It takes everything from `v0.1.8-rc1` to

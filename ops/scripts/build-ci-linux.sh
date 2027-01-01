@@ -47,7 +47,12 @@ BASENAME="lokinode-${GOOS}-${GOARCH}"
 # load-bearing: without it flnd serves a no-op signrpc.Signer and lokihub
 # cannot sign its transport announcement. Keep in step with the dev set in the
 # justfile; buildtags_test.go enforces the required tags are present here.
-go build -trimpath -tags wails,walletrpc,chainrpc,invoicesrpc,routerrpc,peersrpc,signrpc -ldflags "-s -w" \
+# production and desktop are what "wails build" adds by itself: without them Wails
+# compiles a stub and the app never opens a window. webkit2_41 is for systems that
+# have WebKitGTK 4.1 only, such as Ubuntu 24.04.
+WEBKIT_TAG=""
+pkg-config --exists webkit2gtk-4.0 || WEBKIT_TAG=",webkit2_41"
+go build -trimpath -tags wails,walletrpc,chainrpc,invoicesrpc,routerrpc,peersrpc,signrpc,desktop,production${WEBKIT_TAG} -ldflags "-s -w" \
     -o "build/bin/${BASENAME}" .
 
 echo "--- Staging AppDir ---"
