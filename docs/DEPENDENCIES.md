@@ -49,6 +49,11 @@ their fixes. lokinode uses none of the echo features whose behaviour changed on 
 (static files, redirects, JSONP, method override, proxying, client IP). `codemagic.yaml`
 pins the same Go: an older pin refuses this `go.mod`.
 
+**2027-01-01:** v0.1.8 takes the released chain libraries (`flnd` v0.2.7, `go-flokicoin`
+v0.26.5) instead of their candidates. Channel database version (33), wallet format and
+SQL schema are the same as in v0.1.7's `flnd` 0.1.21-beta; the header index gains its
+empty buckets at the first start.
+
 As of 2026-10-03 `govulncheck ./...` reports **no reachable findings**, and
 `.github/govulncheck-allowlist.txt` is empty.
 
