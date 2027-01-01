@@ -5,7 +5,8 @@ name: Upgrade test
 #         back to the old one on the same folder, and to the new one again.
 #   app:  the published Linux app starts, installed over the old one, and so does its
 #         AppImage.
-# It only reads and publishes nothing. To try another pair, change FROM and TO.
+# It only reads and publishes nothing. To try another pair, change FROM and TO. It starts
+# only when this file or its script changes on main: change it in the PR that releases.
 
 on:
   push:
