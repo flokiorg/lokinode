@@ -12,6 +12,13 @@ window. On Windows and macOS, stay on `v0.1.7` unless you want to test.
   Ubuntu 24.04 also lacked their program loader. Each `.deb` and AppImage build must open
   its window and draw its page before the release is published. RPM packages have no
   installation or startup check.
+- **Linux: the AppImages no longer open an empty window.**
+
+### Known limits
+
+- Linux AppImages need WebKitGTK installed on your system: without it, the app ends right
+  after the start. Files with `ubuntu24.04` in their name need `libwebkit2gtk-4.1-0`, the
+  others `libwebkit2gtk-4.0-37` (package names on Ubuntu). The `.deb` asks for it by itself.
 
 Everything else is as in `v0.1.8`. Coming from `v0.1.7`? Read its upgrade notes below.
 
