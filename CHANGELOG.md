@@ -1,5 +1,48 @@
 # Changelog
 
+## [v0.1.8]
+
+The first stable build of the 0.1.8 line. It takes everything from `v0.1.8-rc1` to
+`v0.1.8-rc4`, on the released Flokicoin libraries instead of their candidates.
+
+**Upgrading from `v0.1.7`?** Close Lokinode, install this version over it and unlock
+your wallet as before. Nothing has to be reset or migrated: the wallet and the channel
+database keep their format. Before you start, have your 24 words and a copy of your
+`channel.backup` file.
+
+- The first start prepares the block header index once, so it can take longer.
+- Going back to `v0.1.7` has not been tried. Never put an old copy of your node's data
+  folder back once the new version has run with open channels: that can cost you the
+  coins in them.
+- If your `flnd.conf` sets `tor.v2`, take that line out first: the option is gone, and
+  the node doesn't start with it.
+- A program of your own that calls the node's old `SendPayment`, `SendToRoute` or
+  `TrackPayment` has to move to their V2 calls. Lokihub uses V2 already.
+
+### Changed
+
+- Settings -> About: the Discord link is gone. "Join us" leads to
+  https://docs.flokicoin.org/join. Our community is on Nostr, the way in opens soon.
+- `flnd` 0.1.21-beta -> **0.2.7**, `go-flokicoin` 0.25.13-alpha -> **0.26.5**,
+  `walletd` 0.1.8-beta -> **0.2.4**, `flokicoin-neutrino` 0.16.6-beta -> **0.17.4**
+  and `lightning-onion` 1.0.1-alpha -> **1.0.5**.
+
+### Fixed
+
+- A new node with no saved peers finds its first one through the start addresses again.
+- Lokihub can sign its transport announcement with Lokinode's node: release builds left
+  the `signrpc` service out. (#47)
+
+### Security
+
+- Builds with Go 1.26.12 and updated `grpc`, `echo`, `x/net` and `compress` libraries,
+  which carry the fixes for the reachable advisories found since `v0.1.7`.
+
+### Not tested
+
+- Opening a channel and paying with this build, and upgrading a node that holds
+  channels.
+
 ## [v0.1.8-rc4]
 
 ⚠️ **Release candidate — for testing only, not the recommended build.** If you're not
