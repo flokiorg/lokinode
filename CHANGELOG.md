@@ -9,8 +9,9 @@ window. On Windows and macOS, stay on `v0.1.7` unless you want to test.
 
 - **Linux: the app opens its window.** Every Linux package up to `v0.1.8` was built without
   its window code: it ended right after the start. The AppImages for arm64 and for
-  Ubuntu 24.04 also lacked their program loader. Each Linux package is now started
-  before it is published, and must open its window and draw its page.
+  Ubuntu 24.04 also lacked their program loader. Each `.deb` and AppImage build must open
+  its window and draw its page before the release is published. RPM packages have no
+  installation or startup check.
 
 Everything else is as in `v0.1.8`. Coming from `v0.1.7`? Read its upgrade notes below.
 
