@@ -45,9 +45,9 @@ Desktop builds go through the scripts in `ops/`; see `.github/workflows/`.
 
 - Keep each change focused; split unrelated work into separate pull requests.
 - Add a `CHANGELOG.md` entry for anything that changes behaviour, under the
-  topmost `## [vX.Y.Z]` heading. If the last release just shipped and no
-  heading is open yet, add one with the version the change warrants and bump
-  `VERSION` to match.
+  topmost heading. If that version has shipped already, add `## [Unreleased]`
+  above it. Renaming it to `## [vX.Y.Z]`, with `VERSION` to match, is what
+  releases: see "How releases are cut".
 - Once your pull request has a number, append `(#N)` to the changelog bullets it
   introduces. The release notes are generated from that text.
 
@@ -60,15 +60,23 @@ Two files have to agree, and `TestVersionMatchesChangelog` fails if they do not:
   this repo's versions and tags are `v`-prefixed (`v0.1.7-rc4`), unlike the Go
   daemons in this org.
 - **`CHANGELOG.md`**'s topmost `## [vX.Y.Z]` heading must be the same string,
-  and its body is published as the release notes.
+  and its body is published as the release notes. `## [Unreleased]` is the one
+  exception: nothing is released while it is on top.
 
 `wails.json`'s `productVersion` is deliberately *not* kept in step: it is native
 OS packaging metadata, not the release tag (see the comment in `wails/app.go`).
 
 ## How releases are cut
 
-One manual dispatch. `release.yaml` builds **and** publishes in the same run, so
-there is no separate build step to run first.
+By merging. A merge to main that changes `CHANGELOG.md` or `release.yaml` releases
+the version on top of `CHANGELOG.md`, for Linux, Windows and macOS, once CI's checks
+pass in the same run. It releases nothing while that heading is `## [Unreleased]` or
+its tag exists already. So to collect changes without releasing them, keep
+`## [Unreleased]` on top.
+
+It can also be started by hand, by someone with write access on GitHub.
+`release.yaml` builds **and** publishes in the same run, so there is no separate
+build step to run first.
 
 ```sh
 gh workflow run release.yaml --repo flokiorg/lokinode               # Linux only
@@ -77,7 +85,7 @@ gh workflow run release.yaml --repo flokiorg/lokinode -f include_macos=true
 gh workflow run release.yaml --repo flokiorg/lokinode -f dry_run=true   # build, publish nothing
 ```
 
-Lean by default: with no flags it builds and publishes only the Linux desktop
+By hand it is lean by default: with no flags it builds and publishes only the Linux desktop
 packages (`.deb`/`.rpm`/`.AppImage`, amd64+arm64), which is what every rc
 actually needs. Extras are opt-in per release:
 
@@ -86,6 +94,8 @@ actually needs. Extras are opt-in per release:
   are capacity-unreliable) and attaches it. This needs the `CODEMAGIC_API_TOKEN`
   and `CODEMAGIC_APP_ID` repo secrets — see `codemagic.yaml` for the one-time
   setup. Without them the macOS job fails fast.
+  Codemagic builds the release's own commit, even when `main` has moved on; a
+  `.dmg` of any other commit is refused (`ops/scripts/codemagic-test.sh`).
 - `dry_run` builds the selected platforms but publishes nothing.
 
 Linux is always required; an opted-in platform that fails blocks the release,
