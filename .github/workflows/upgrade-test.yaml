@@ -21,7 +21,7 @@ permissions:
 
 env:
   FROM: v0.1.7
-  TO: v0.1.9-rc1
+  TO: v0.1.9
 
 jobs:
   node:

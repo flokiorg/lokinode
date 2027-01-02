@@ -1,5 +1,66 @@
 # Changelog
 
+## [v0.1.9]
+
+The new stable version after `v0.1.7`. On Linux, take it: no earlier package opens its
+window. It is the same as `v0.1.9-rc1` and holds everything from `v0.1.8`, which stayed a
+pre-release.
+
+**Upgrading from `v0.1.7`?** Have your 24 words and a copy of your `channel.backup` file.
+Close Lokinode, install this version over it and unlock your wallet as before. Nothing has
+to be reset: the wallet and the channel database keep their format.
+
+- The first start prepares the block header index once, so it can take longer.
+- If your `flnd.conf` sets `tor.v2`, take that line out first: the option is gone, and
+  the node doesn't start with it.
+- A program of your own that calls the node's old `SendPayment`, `SendToRoute` or
+  `TrackPayment` has to move to their V2 calls. Lokihub uses V2 already.
+
+**Going back to `v0.1.7`?** You can, on the same data: close Lokinode and install `v0.1.7`
+over it.
+
+- Leave the data folder as it is. Never put an older copy of it back: with open channels,
+  that can cost you the coins in them.
+- Don't go back if you set `db.backend` to `sqlite` or `postgres` in `flnd.conf`. We haven't
+  tried it, and the old version could take closed channels for open ones.
+- On Linux it doesn't help: the app of `v0.1.7` opens no window.
+
+### Changed
+
+- Settings -> About: the Discord link is gone. "Join us" leads to
+  https://docs.flokicoin.org/join. Our community is on Nostr, the way in opens soon.
+- `flnd` 0.1.21-beta -> **0.2.7**, `go-flokicoin` 0.25.13-alpha -> **0.26.5**,
+  `walletd` 0.1.8-beta -> **0.2.4**, `flokicoin-neutrino` 0.16.6-beta -> **0.17.4**
+  and `lightning-onion` 1.0.1-alpha -> **1.0.5**.
+
+### Fixed
+
+- **Linux: the app opens its window**, from the `.deb` packages and the AppImages.
+- A new node with no saved peers finds its first one through the start addresses again.
+- Lokihub can sign its transport announcement with Lokinode's node. (#47)
+
+### Security
+
+- Builds with Go 1.26.12 and updated `grpc`, `echo`, `x/net` and `compress` libraries,
+  which carry the fixes for the reachable advisories found since `v0.1.7`.
+
+### Known limits
+
+- Linux AppImages need WebKitGTK installed on your system: without it, the app ends right
+  after the start. Files with `ubuntu24.04` in their name need `libwebkit2gtk-4.1-0`, the
+  others `libwebkit2gtk-4.0-37` (package names on Ubuntu). The `.deb` asks for it by itself.
+
+### Tested
+
+- With `v0.1.9-rc1`, on a private test chain, not a real network: a node with an open channel
+  went from `v0.1.7` to the new version, back, and up again on the same folder. It kept its
+  identity, coins and channel, paid both ways each time, and closed the channel at the end.
+- Each `.deb` and AppImage build must open its window and draw its page before the release
+  is published.
+
+Not tested: the upgrade and going back in the Windows and macOS apps, and installing or
+starting the RPM packages.
+
 ## [v0.1.9-rc1]
 
 ⚠️ **Release candidate.** On Linux, take this one: no earlier Linux package opens its
