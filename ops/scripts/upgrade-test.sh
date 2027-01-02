@@ -61,9 +61,15 @@ synced() { [ "$(cli "$1" getinfo | jq -r '.synced_to_chain and .block_height == 
 active() { [ "$(cli "$1" listchannels | jq -r '[.channels[] | select(.active)] | length')" = 1 ]; }
 chan() { cli "$1" listchannels | jq -r ".channels[0].$2"; }
 pay() { # pay <from> <to> <amount>
-  local inv st
+  local inv st out
   inv=$(cli "$2" addinvoice --amt "$3" | jq -r .payment_request)
-  st=$(cli "$1" payinvoice --force --json --timeout 60s "$inv" | jq -rs 'last | .status')
+  st=""
+  for _ in $(seq 30); do
+    if out=$(cli "$1" payinvoice --force --json --timeout 10s "$inv" 2>/dev/null) && st=$(echo "$out" | jq -rs 'last | .status' 2>/dev/null); then
+      break
+    fi
+    sleep 2
+  done
   [ "$st" = SUCCEEDED ] || die "$1 could not pay $2: $st"
 }
 both_ways() { pay alice bob 100000; pay bob alice 30000; }
